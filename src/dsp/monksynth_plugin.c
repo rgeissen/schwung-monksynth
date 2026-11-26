@@ -902,6 +902,16 @@ static int v2_get_param(void *instance, const char *key, char *buf, int buf_len)
         return snprintf(buf, buf_len, "%.4f", ev);
     }
     /*
+     * Modulation, live: the vowel the engine sings now (0..1, the knob's own
+     * units): the knob slewed, plus pad pressure or the pitch wheel as the
+     * routing sends it, through the engine's own ramp -- voices[0]'s, as
+     * vowel:effective reads it while sounding. {} while nothing sounds.
+     */
+    if (strcmp(key, "live_mod") == 0) {
+        if (!monk_synth_is_active(in->engine)) return snprintf(buf, buf_len, "{}");
+        return snprintf(buf, buf_len, "{\"vowel\":%.4f}", monk_synth_get_vowel(in->engine));
+    }
+    /*
      * The bend the engine is actually holding, in semitones -- the same
      * `:effective` convention as the vowel, and the only window onto the
      * routing's pitch half from outside.
